@@ -6,7 +6,8 @@ shipped with the R package **slidaRtools**:
 - File: `DemoWorkflow/Demo_Data_1ha_Traunstein.rda`
 - Author: **Nikolai Knapp**
 - Copyright: **© 2017 Helmholtz-Zentrum für Umweltforschung GmbH – UFZ**
-- Repository: https://github.com/niknap/slidaRtools
+- Repository: https://github.com/nikoknapp/slidaRtools
+- Pinned upstream version: `0.2.0` (commit `6184a43a4bb7bb8b2c08dce682c2fe92c585de2f`)
 - License: **GPL-3** (same as this package)
 
 ## Files

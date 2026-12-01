@@ -4,18 +4,22 @@ GPU-accelerated forest voxelisation and LiDAR simulation in PyTorch.
 
 ## Introduction
 
-LiDARSimGPU builds a 3D voxel forest from a tree inventory and simulates a
-discrete LiDAR point cloud from it using a Beer-Lambert light-extinction
-approach. The two core functions run fully
-batched on the GPU and chain zero-copy via `return_tensors=True`. It is a GPU
-reimplementation of the corresponding
-routines in [slidaRtools](https://github.com/nikoknapp/slidaRtools), validated
-against it.
+LiDARSimGPU builds a 3D voxel forest from a tree inventory, simulates a
+discrete LiDAR point cloud using a Beer-Lambert light-extinction approach, and
+simulates batched GEDI-style large-footprint waveforms from either voxel
+forests or point clouds. `make_voxelforest_gpu` and `make_lidarscan_gpu` run
+fully batched on the GPU and chain zero-copy via `return_tensors=True`;
+`make_footprint_batch` vectorises waveform simulation across footprints on CPU
+(NumPy) or GPU (PyTorch). It is a GPU-accelerated reimplementation of the
+corresponding routines in
+[slidaRtools](https://github.com/nikoknapp/slidaRtools) (v0.2.0, commit
+`6184a43a`), validated against it.
 
 | Function | Purpose | Docs |
 |----------|---------|------|
 | `make_voxelforest_gpu` | inventory -> 3D voxel forest | [voxel_forest_gpu.md](src/lidarsim_gpu/voxel_forest_gpu.md) |
 | `make_lidarscan_gpu`   | voxel forest -> LiDAR point cloud | [lidar_scan_gpu.md](src/lidarsim_gpu/lidar_scan_gpu.md) |
+| `make_footprint_batch` | voxel forest / point cloud -> GEDI waveforms | [footprint_batch.md](src/lidarsim_gpu/footprint_batch.md) |
 | `display_point_cloud`  | 3D view | [display.md](src/lidarsim_gpu/display.md) |
 | `point_cloud_to_chm`   | point cloud -> canopy height model | [raster.md](src/lidarsim_gpu/raster.md) |
 
@@ -43,8 +47,13 @@ uv pip install "LiDARSimGPU[viz,raster] @ git+https://github.com/Lgz-tud/LiDARSi
 ## Usage
 
 ```python
+import numpy as np
 import pandas as pd
-from lidarsim_gpu import make_voxelforest_gpu, make_lidarscan_gpu
+from lidarsim_gpu import (
+    make_voxelforest_gpu,
+    make_lidarscan_gpu,
+    make_footprint_batch,
+)
 
 # inventory columns: TreeID, X, Y, H, CD, CL, CS
 trees = pd.read_csv("data/tree_inventory_traunstein.csv")
@@ -52,18 +61,24 @@ trees = pd.read_csv("data/tree_inventory_traunstein.csv")
 vxf = make_voxelforest_gpu(trees, minx=0, maxx=100, miny=0, maxy=100,
                            lad_value=0.3, device="cuda", return_tensors=True)
 scan = make_lidarscan_gpu(vxf, P0_AGR=0.2, P0_GR=0.2, k=0.2, device="cuda")
+
+centers = np.array([[50.0, 50.0], [30.0, 70.0]])
+waves, z_bins = make_footprint_batch(
+    [scan, scan], centers, input="lid", backend="gpu", device="cuda"
+)
 ```
 
 ## Demo
 
 ```bash
-uv run python examples/run_demo.py
+uv run --extra viz python examples/run_demo.py
 ```
 
-Reproduce the R reference benchmark:
+Reproduce the R reference benchmark (voxel forest, discrete LiDAR scan, and
+7-case GEDI large-footprint waveforms in `benchmark/r_reference/`):
 
 ```bash
-uv run python -m pytest benchmark/ -q
+uv run --extra dev python -m pytest benchmark/ -q
 ```
 
 ## References

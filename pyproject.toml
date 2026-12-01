@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "LiDARSimGPU"
-version = "0.1.0"
-description = "GPU-accelerated forest voxelisation and Beer-Lambert LiDAR simulation"
+version = "0.2.0"
+description = "GPU-accelerated forest voxelisation, Beer-Lambert LiDAR simulation, and batched GEDI waveform modelling"
 readme = "README.md"
 license = "GPL-3.0-or-later"
 requires-python = ">=3.10"

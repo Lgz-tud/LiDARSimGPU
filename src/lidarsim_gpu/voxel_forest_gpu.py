@@ -10,7 +10,7 @@ All trees of the same crown shape are processed in a single GPU kernel
 call — no Python per-tree loop.
 
 Supports ``return_tensors=True`` to keep output as GPU tensors for zero-copy
-chaining with :func:`make_lidarscan_gpu` and :func:`make_profile_from_XYZ_gpu`.
+chaining with :func:`make_lidarscan_gpu`.
 """
 
 import numpy as np
@@ -290,41 +290,37 @@ def _batch_root_voxels(trees_df, dev, root_ratio=0.15, decay_rate=0.4,
 
 # Segment operations
 
-def _segment_cumsum(values, segment_ids):
-    """Cumulative sum within segments — fully vectorised, no Python loop."""
+def _segment_cumsum_xy(values, x, y):
+    """Cumulative sum within sorted (x, y) columns — fully vectorised, no Python loop."""
     cumsum = torch.cumsum(values, dim=0)
 
-    # Detect segment boundaries
+    # Detect column boundaries directly on sorted (x, y) to avoid integer-key overflow
     boundary = torch.cat([
         torch.tensor([True], device=values.device),
-        segment_ids[1:] != segment_ids[:-1],
+        (x[1:] != x[:-1]) | (y[1:] != y[:-1]),
     ])
     boundary_idx = torch.nonzero(boundary, as_tuple=True)[0]
 
     if len(boundary_idx) <= 1:
         return cumsum
 
-    # The offset at each boundary = cumsum at the element just before it
-    # For boundary i (i>0), offset = cumsum[boundary_idx[i] - 1]
-    boundary_offsets = cumsum[boundary_idx[1:] - 1]  # shape: (n_segments - 1,)
-
-    # Map each element to its segment's offset
-    # seg_labels[j] = which segment element j belongs to (0-based)
-    seg_labels = torch.cumsum(boundary, dim=0) - 1  # 0, 0, ..., 1, 1, ..., 2, ...
-
-    # Build per-element offset: segment 0 has offset 0, segment k has boundary_offsets[k-1]
+    boundary_offsets = cumsum[boundary_idx[1:] - 1]
+    seg_labels = torch.cumsum(boundary, dim=0) - 1
     all_offsets = torch.cat([
         torch.zeros(1, dtype=cumsum.dtype, device=cumsum.device),
         boundary_offsets,
-    ])  # shape: (n_segments,)
-
+    ])
     return cumsum - all_offsets[seg_labels]
 
 
-def _encode_segments(X, Y):
-    x_int = (X * 1e6).to(torch.int64)
-    y_int = (Y * 1e6).to(torch.int64)
-    return x_int * 10_000_000_000 + y_int
+def _empty_voxels(dev, return_tensors):
+    if return_tensors:
+        empty = torch.zeros(0, dtype=torch.float64, device=dev)
+        return {"X": empty, "Y": empty, "Z": empty, "LAD": empty, "LAI": empty}
+    return pd.DataFrame({
+        col: np.zeros(0, dtype=np.float64)
+        for col in ("X", "Y", "Z", "LAD", "LAI")
+    })
 
 
 # Public API
@@ -343,7 +339,7 @@ def make_voxelforest_gpu(trees_df, minx, maxx, miny, maxy,
     Parameters
     ----------
     trees_df : DataFrame
-        Tree inventory with columns X, Y, H, CD, CL, CS, TreeID.
+        Tree inventory with columns X, Y, H, CD, CL, CS (``TreeID`` optional).
     minx, maxx, miny, maxy : float
         Spatial extent (metres).
     vxl_per_sqm : int
@@ -351,9 +347,10 @@ def make_voxelforest_gpu(trees_df, minx, maxx, miny, maxy,
     stems, ground : bool
         Include stems / ground layer.
     aggregation_func : str
-        LAD aggregation for overlapping voxels.
+        Retained for signature compatibility with R ``make_voxelforest``
+        (overlapping voxels share uniform ``lad_value``).
     keep : list or None
-        Extra columns to retain.
+        Retained for signature compatibility; output returns ``X, Y, Z, LAD, LAI``.
     lad_value : float
         Uniform LAD per voxel.
     roots : bool
@@ -374,7 +371,7 @@ def make_voxelforest_gpu(trees_df, minx, maxx, miny, maxy,
     if torch is None:
         raise ImportError(
             "PyTorch is required for GPU voxel forest.  "
-            "Install with: pip install torch  (or uv sync --extra gpu)"
+            "Install with: uv pip install torch"
         )
 
     if device == "cuda" and not torch.cuda.is_available():
@@ -426,14 +423,14 @@ def make_voxelforest_gpu(trees_df, minx, maxx, miny, maxy,
         all_z.append(torch.zeros(ggx.numel(), device=dev, dtype=torch.int64))
 
     if len(all_x) == 0:
-        if return_tensors:
-            empty = torch.zeros(0, dtype=torch.float64, device=dev)
-            return {"X": empty, "Y": empty, "Z": empty, "LAD": empty, "LAI": empty}
-        return pd.DataFrame(columns=["X", "Y", "Z", "LAD", "LAI"])
+        return _empty_voxels(dev, return_tensors)
 
     cat_x = torch.cat(all_x)
     cat_y = torch.cat(all_y)
     cat_z = torch.cat(all_z)
+
+    if cat_x.numel() == 0:
+        return _empty_voxels(dev, return_tensors)
 
     # --- All-GPU aggregation, sort, and LAI computation ---
     # Shift coordinates to guarantee non-negative before encoding
@@ -467,19 +464,19 @@ def make_voxelforest_gpu(trees_df, minx, maxx, miny, maxy,
     uY_real = torch.round(uY.to(torch.float64) * vxl_sidelength * 100) / 100
     uZ_real = uZ.to(torch.float64)
 
-    # Sort by X asc, Y asc, Z desc (matching CPU version)
-    seg = _encode_segments(uX_real, uY_real)
-    sort_key = seg.to(torch.float64) * 1e6 - uZ_real
-    sort_idx = torch.argsort(sort_key)
+    # Sort by X asc, Y asc, Z desc using three stable passes so integer Z order
+    # is preserved across all X/Y scales with identical CPU and CUDA results.
+    sort_idx = torch.argsort(uZ_real, descending=True, stable=True)
+    sort_idx = sort_idx[torch.argsort(uY_real[sort_idx], stable=True)]
+    sort_idx = sort_idx[torch.argsort(uX_real[sort_idx], stable=True)]
 
     X_t = uX_real[sort_idx]
     Y_t = uY_real[sort_idx]
     Z_t = uZ_real[sort_idx]
     LAD_t = LAD_t[sort_idx]
 
-    # LAI cumsum on GPU (segment-based)
-    seg_sorted = _encode_segments(X_t, Y_t)
-    LAI_t = _segment_cumsum(LAD_t, seg_sorted)
+    # LAI cumsum on GPU (column boundaries read directly from sorted X, Y)
+    LAI_t = _segment_cumsum_xy(LAD_t, X_t, Y_t)
 
     if return_tensors:
         return {"X": X_t, "Y": Y_t, "Z": Z_t, "LAD": LAD_t, "LAI": LAI_t}

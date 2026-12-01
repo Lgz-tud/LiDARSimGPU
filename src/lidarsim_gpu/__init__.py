@@ -1,30 +1,34 @@
 """LiDARSimGPU — GPU-accelerated forest voxelisation and LiDAR simulation.
 
-A minimal, citable distribution of the two GPU functions used in the
-accompanying paper:
+A minimal, citable distribution of the GPU and vectorised simulation functions:
 
 - :func:`make_voxelforest_gpu` — tree inventory -> 3D voxel forest (PyTorch)
 - :func:`make_lidarscan_gpu`   — voxel forest -> Beer-Lambert LiDAR point cloud
-- :func:`display_point_cloud`  — 3D scatter view of either output (matplotlib)
+- :func:`make_footprint_batch` — voxel forest / point cloud -> batched GEDI waveforms
+- :func:`display_point_cloud`  — 3D scatter view of voxel or point clouds (matplotlib)
+- :func:`point_cloud_to_chm`   — point cloud -> multi-resolution CHM (rasterio)
 
-The two core functions are fully self-contained (only numpy / pandas / torch)
-and can be chained zero-copy on the GPU via ``return_tensors=True``. The
-visualisation helper additionally requires matplotlib (``pip install
-LiDARSimGPU[viz]``).
+The core simulation functions require only numpy / pandas / torch, and
+:func:`make_voxelforest_gpu` chains zero-copy on the GPU with
+:func:`make_lidarscan_gpu` via ``return_tensors=True``. Visualisation and
+rasterisation helpers use optional extras (``LiDARSimGPU[viz,raster]``).
 
 This package is a GPU reimplementation derived from the R package
-``slidaRtools`` (author Nikolai Knapp; (C) 2017 Helmholtz-Zentrum fuer
-Umweltforschung GmbH - UFZ), GPL-3. See LICENSE.
+``slidaRtools`` v0.2.0 (commit ``6184a43a4bb7bb8b2c08dce682c2fe92c585de2f``,
+https://github.com/nikoknapp/slidaRtools; author Nikolai Knapp; (C) 2017
+Helmholtz-Zentrum fuer Umweltforschung GmbH - UFZ), GPL-3. See LICENSE.
 """
 
 from lidarsim_gpu.voxel_forest_gpu import make_voxelforest_gpu
 from lidarsim_gpu.lidar_scan_gpu import make_lidarscan_gpu
+from lidarsim_gpu.footprint_batch import make_footprint_batch
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "make_voxelforest_gpu",
     "make_lidarscan_gpu",
+    "make_footprint_batch",
 ]
 
 # Visualisation is optional — only exposed if matplotlib is installed, so the
