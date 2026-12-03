@@ -1,0 +1,36 @@
+{
+  "title": "LiDARSimGPU: GPU-accelerated forest voxelisation and LiDAR simulation",
+  "description": "A PyTorch and NumPy reimplementation of the slidaRtools voxel-forest, Beer-Lambert discrete LiDAR-simulation, and batched GEDI large-footprint waveform routines, vectorised for GPU execution.",
+  "upload_type": "software",
+  "license": "GPL-3.0-or-later",
+  "creators": [
+    {
+      "name": "Liu, Guanzhen",
+      "affiliation": "Technische Universität Dresden",
+      "orcid": "0000-0002-9307-0555"
+    }
+  ],
+  "keywords": [
+    "LiDAR simulation",
+    "GEDI waveform",
+    "voxel forest",
+    "PyTorch",
+    "GPU",
+    "forest modelling"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.1016/j.ecolmodel.2026.111904",
+      "relation": "isSupplementTo",
+      "resource_type": "publication-article"
+    },
+    {
+      "identifier": "https://github.com/nikoknapp/slidaRtools",
+      "relation": "isDerivedFrom",
+      "resource_type": "software"
+    }
+  ],
+  "references": [
+    "Knapp, N., Fischer, R., Huth, A., 2018. Linking lidar and forest modeling to assess biomass estimation across scales and disturbance states. Remote Sensing of Environment 205, 199–209. https://doi.org/10.1016/j.rse.2017.11.018"
+  ]
+}

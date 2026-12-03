@@ -1,5 +1,7 @@
 # LiDARSimGPU
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24783448.svg)](https://doi.org/10.5281/zenodo.24783448)
+
 GPU-accelerated forest voxelisation and LiDAR simulation in PyTorch.
 
 ## Introduction
@@ -79,6 +81,27 @@ Reproduce the R reference benchmark (voxel forest, discrete LiDAR scan, and
 
 ```bash
 uv run --extra dev python -m pytest benchmark/ -q
+```
+
+## Citation
+
+If you use `LiDARSimGPU` in your research, please cite the software archive
+(see [CITATION.cff](CITATION.cff)) together with the upstream `slidaRtools`
+methodology (Knapp et al., 2018):
+
+- **All versions (Concept DOI)**: https://doi.org/10.5281/zenodo.24783448
+- **v0.2.0 (Version DOI)**: https://doi.org/10.5281/zenodo.24783449
+
+```bibtex
+@software{liu_2026_lidarsimgpu,
+  author    = {Liu, Guanzhen},
+  title     = {{LiDARSimGPU: GPU-accelerated forest voxelisation and LiDAR simulation}},
+  version   = {0.2.0},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.24783449},
+  url       = {https://doi.org/10.5281/zenodo.24783449}
+}
 ```
 
 ## References

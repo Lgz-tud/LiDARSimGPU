@@ -8,13 +8,29 @@ abstract: >-
 authors:
   - family-names: Liu
     given-names: Guanzhen
+    affiliation: "Technische Universität Dresden"
+    orcid: "https://orcid.org/0000-0002-9307-0555"
 type: software
 license: GPL-3.0-or-later
 version: 0.2.0
+date-released: 2026-06-30
+doi: 10.5281/zenodo.24783448
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24783448
+    description: Concept DOI representing all versions of LiDARSimGPU
+  - type: doi
+    value: 10.5281/zenodo.24783449
+    description: Version DOI for LiDARSimGPU v0.2.0
+repository-code: "https://github.com/Lgz-tud/LiDARSimGPU"
 url: "https://github.com/Lgz-tud/LiDARSimGPU"
-# TODO: add Zenodo DOI once the release is archived (Zenodo -> GitHub integration)
-# doi: 10.5281/zenodo.XXXXXXX
-# date-released: YYYY-MM-DD
+keywords:
+  - LiDAR simulation
+  - GEDI waveform
+  - voxel forest
+  - PyTorch
+  - GPU
+  - forest modelling
 references:
   - type: software
     title: "slidaRtools: Tools for lidar simulation and lidar processing"
