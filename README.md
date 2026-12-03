@@ -85,22 +85,38 @@ uv run --extra dev python -m pytest benchmark/ -q
 
 ## Citation
 
-If you use `LiDARSimGPU` in your research, please cite the software archive
-(see [CITATION.cff](CITATION.cff)) together with the upstream `slidaRtools`
-methodology (Knapp et al., 2018):
+If you use `LiDARSimGPU` in your research, please cite both the accompanying
+paper introducing this GPU workflow (Liu et al., 2027) and the upstream
+`slidaRtools` methodology paper (Knapp et al., 2018):
 
-- **All versions (Concept DOI)**: https://doi.org/10.5281/zenodo.24783448
-- **v0.2.0 (Version DOI)**: https://doi.org/10.5281/zenodo.24783449
+- Liu, G., Wimmler, M.-C., Fischer, R., Grimm, V., Berger, U., 2027. Virtual
+  forest experiments reveal how scale and disturbance shape LiDAR–AGB
+  relationships in mangroves. *Ecological Modelling* 524, 111904.
+  https://doi.org/10.1016/j.ecolmodel.2026.111904
+- Knapp, N., Fischer, R., Huth, A., 2018. Linking lidar and forest modeling to
+  assess biomass estimation across scales and disturbance states. *Remote
+  Sensing of Environment* 205, 199–209.
+  https://doi.org/10.1016/j.rse.2017.11.018
 
 ```bibtex
-@software{liu_2026_lidarsimgpu,
-  author    = {Liu, Guanzhen},
-  title     = {{LiDARSimGPU: GPU-accelerated forest voxelisation and LiDAR simulation}},
-  version   = {0.2.0},
-  year      = {2026},
-  publisher = {Zenodo},
-  doi       = {10.5281/zenodo.24783449},
-  url       = {https://doi.org/10.5281/zenodo.24783449}
+@article{liu_2027_virtual,
+  author  = {Liu, Guanzhen and Wimmler, Marie-Christin and Fischer, Rico and Grimm, Volker and Berger, Uta},
+  title   = {Virtual forest experiments reveal how scale and disturbance shape {LiDAR}--{AGB} relationships in mangroves},
+  journal = {Ecological Modelling},
+  volume  = {524},
+  pages   = {111904},
+  year    = {2027},
+  doi     = {10.1016/j.ecolmodel.2026.111904}
+}
+
+@article{knapp_2018_linking,
+  author  = {Knapp, Nikolai and Fischer, Rico and Huth, Andreas},
+  title   = {Linking lidar and forest modeling to assess biomass estimation across scales and disturbance states},
+  journal = {Remote Sensing of Environment},
+  volume  = {205},
+  pages   = {199--209},
+  year    = {2018},
+  doi     = {10.1016/j.rse.2017.11.018}
 }
 ```
 

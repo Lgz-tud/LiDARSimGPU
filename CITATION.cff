@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite it as below."
+message: "If you use this software, please cite both the accompanying article below (Liu et al., 2027) and the upstream slidaRtools methodology paper (Knapp et al., 2018; listed under references)."
 title: "LiDARSimGPU: GPU-accelerated forest voxelisation and LiDAR simulation"
 abstract: >-
   A PyTorch and NumPy reimplementation of the slidaRtools voxel-forest,
@@ -31,7 +31,43 @@ keywords:
   - PyTorch
   - GPU
   - forest modelling
+preferred-citation:
+  type: article
+  title: "Virtual forest experiments reveal how scale and disturbance shape LiDAR–AGB relationships in mangroves"
+  authors:
+    - family-names: Liu
+      given-names: Guanzhen
+      affiliation: "Technische Universität Dresden"
+      orcid: "https://orcid.org/0000-0002-9307-0555"
+    - family-names: Wimmler
+      given-names: Marie-Christin
+    - family-names: Fischer
+      given-names: Rico
+    - family-names: Grimm
+      given-names: Volker
+    - family-names: Berger
+      given-names: Uta
+  journal: "Ecological Modelling"
+  volume: 524
+  start: 111904
+  year: 2027
+  doi: "10.1016/j.ecolmodel.2026.111904"
 references:
+  - type: article
+    title: "Linking lidar and forest modeling to assess biomass estimation across scales and disturbance states"
+    authors:
+      - family-names: Knapp
+        given-names: Nikolai
+      - family-names: Fischer
+        given-names: Rico
+      - family-names: Huth
+        given-names: Andreas
+    journal: "Remote Sensing of Environment"
+    volume: 205
+    start: 199
+    end: 209
+    year: 2018
+    doi: "10.1016/j.rse.2017.11.018"
   - type: software
     title: "slidaRtools: Tools for lidar simulation and lidar processing"
     authors:
